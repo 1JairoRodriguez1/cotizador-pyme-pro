@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cotizador Pro PDF | Generador de Cotizaciones para Pymes</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <span class="badge">PRO</span>
+      <div>
+        <h1>Cotizador Pro PDF</h1>
+        <p>Genera cotizaciones profesionales en segundos</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-nueva" class="btn btn-ghost" type="button">+ Nueva</button>
+      <button id="btn-guardar" class="btn btn-secondary" type="button">💾 Guardar</button>
+      <button id="btn-whatsapp" class="btn btn-whatsapp" type="button">💬 WhatsApp</button>
+      <button id="btn-pdf" class="btn btn-primary" type="button">📄 Descargar PDF</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- PANEL DE EDICIÓN -->
+    <section class="editor no-print">
+      <div class="card">
+        <h2>1. Datos de tu empresa</h2>
+        <div class="grid-2">
+          <label>Nombre de tu empresa
+            <input id="emp-nombre" type="text" placeholder="Ej: Soluciones Digitales JR" />
+          </label>
+          <label>NIT / RUT / Documento
+            <input id="emp-nit" type="text" placeholder="Ej: 901.234.567-8" />
+          </label>
+          <label>Teléfono / WhatsApp
+            <input id="emp-tel" type="text" placeholder="Ej: +57 300 000 0000" />
+          </label>
+          <label>Correo electrónico
+            <input id="emp-email" type="email" placeholder="Ej: ventas@tuempresa.com" />
+          </label>
+          <label>Ciudad / Dirección
+            <input id="emp-ciudad" type="text" placeholder="Ej: Bogotá, Colombia" />
+          </label>
+          <label>Logo de tu empresa (PNG/JPG)
+            <input id="emp-logo" type="file" accept="image/*" />
+          </label>
+        </div>
+        <div class="row-between mt-8">
+          <small class="muted">Tus datos de empresa y logo se guardan automáticamente.</small>
+          <button id="btn-quitar-logo" class="btn-link" type="button">Quitar logo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Datos del cliente y cotización</h2>
+        <div class="grid-3">
+          <label>N° Cotización
+            <input id="cot-numero" type="text" />
+          </label>
+          <label>Fecha
+            <input id="cot-fecha" type="date" />
+          </label>
+          <label>Validez (días)
+            <input id="cot-validez" type="number" min="1" value="15" />
+          </label>
+        </div>
+        <div class="grid-2 mt-10">
+          <label>Nombre del cliente
+            <input id="cli-nombre" type="text" placeholder="Ej: Carlos Mendoza" />
+          </label>
+          <label>Empresa del cliente
+            <input id="cli-empresa" type="text" placeholder="Ej: Ferretería El Sol" />
+          </label>
+          <label>WhatsApp del cliente (para enviar)
+            <input id="cli-tel" type="text" placeholder="Ej: 573001234567" />
+          </label>
+          <label>Moneda
+            <select id="cot-moneda">
+              <option value="COP">COP ($ Pesos Colombianos)</option>
+              <option value="USD">USD ($ Dólares)</option>
+              <option value="MXN">MXN ($ Pesos Mexicanos)</option>
+              <option value="EUR">EUR (€ Euros)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h2>3. Servicios o productos</h2>
+          <button id="btn-agregar-item" class="btn btn-secondary btn-sm" type="button">+ Agregar ítem</button>
+        </div>
+        <div id="items-container" class="items-list"></div>
+
+        <div class="grid-2 mt-12">
+          <label>Descuento (%)
+            <input id="cot-descuento" type="number" min="0" max="100" step="0.5" value="0" />
+          </label>
+          <label>IVA / Impuesto (%)
+            <input id="cot-iva" type="number" min="0" max="50" step="0.5" value="19" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Condiciones y notas</h2>
+        <textarea id="cot-notas" rows="3" placeholder="Ej: Forma de pago: 50% de anticipo y 50% contra entrega. Tiempo estimado: 5 días hábiles."></textarea>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h2>📂 Historial guardado</h2>
+          <span id="historial-count" class="pill">0</span>
+        </div>
+        <div id="historial-list" class="historial-list">
+          <p class="muted">Aún no hay cotizaciones guardadas.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA PREVIA DEL DOCUMENTO (IMPRIMIBLE A PDF) -->
+    <section class="preview-wrap">
+      <div class="sheet" id="documento-pdf">
+        <div class="sheet-header">
+          <div class="sheet-brand">
+            <img id="pv-logo" class="pv-logo hidden" alt="Logo empresa" />
+            <div>
+              <h2 id="pv-emp-nombre">Tu Empresa</h2>
+              <p id="pv-emp-meta" class="pv-meta"></p>
+            </div>
+          </div>
+          <div class="sheet-doc-info">
+            <span class="doc-tag">COTIZACIÓN</span>
+            <div class="doc-num" id="pv-numero">COT-2026-001</div>
+            <div class="doc-dates">
+              <div><strong>Fecha:</strong> <span id="pv-fecha"></span></div>
+              <div><strong>Válida hasta:</strong> <span id="pv-vence"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-client">
+          <div class="client-label">PREPARADA PARA:</div>
+          <div class="client-name" id="pv-cli-nombre">Nombre del cliente</div>
+          <div class="client-sub" id="pv-cli-sub"></div>
+        </div>
+
+        <table class="sheet-table">
+          <thead>
+            <tr>
+              <th>Descripción</th>
+              <th class="num">Cant.</th>
+              <th class="num">Valor Unit.</th>
+              <th class="num">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="pv-items"></tbody>
+        </table>
+
+        <div class="sheet-totals">
+          <div class="totals-box">
+            <div class="tot-row"><span>Subtotal</span><strong id="pv-subtotal">$0</strong></div>
+            <div class="tot-row" id="row-descuento"><span>Descuento (<span id="pv-desc-pct">0</span>%)</span><strong id="pv-descuento">-$0</strong></div>
+            <div class="tot-row" id="row-iva"><span>IVA (<span id="pv-iva-pct">19</span>%)</span><strong id="pv-iva">$0</strong></div>
+            <div class="tot-row tot-final"><span>TOTAL</span><strong id="pv-total">$0</strong></div>
+          </div>
+        </div>
+
+        <div class="sheet-notes">
+          <h4>Condiciones comerciales y notas</h4>
+          <p id="pv-notas"></p>
+        </div>
+
+        <footer class="sheet-footer">
+          <div>Gracias por su confianza. Quedamos atentos a su aprobación.</div>
+          <div id="pv-footer-contact"></div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
